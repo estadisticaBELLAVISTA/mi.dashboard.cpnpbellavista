@@ -1,0 +1,1351 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Dashboard Ejecutivo PNP – CPNP Bellavista "B" 2026</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js">
+    </script>
+    <style>
+        :root {
+            --pnp-green: #1a5632;
+            --pnp-green-light: #e6f2eb;
+            --pnp-yellow: #d4a017;
+            --pnp-yellow-light: #fef9e7;
+            --pnp-red: #9b1b20;
+            --pnp-red-light: #fde8e9;
+            --pnp-black: #1a1a1a;
+            --pnp-white: #fdfdfd;
+            --pnp-gray: #f0f2f5;
+            --shadow: 0 6px 18px rgba(0, 0, 0, 0.07);
+            --radius: 0.85rem;
+            --bg-body: #e9eef3;
+            --card-bg: #ffffff;
+            --nav-bg-from: #0f3b21;
+            --nav-bg-to: #1a5632;
+        }
+        body {
+            background: var(--bg-body);
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding-bottom: 2rem;
+            transition: background 0.3s;
+        }
+        .navbar-pnp {
+            background: linear-gradient(135deg, var(--nav-bg-from) 0%, var(--nav-bg-to) 100%);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+            padding: 0.5rem 0;
+        }
+        .navbar-pnp .navbar-brand {
+            font-weight: 700;
+            color: var(--pnp-yellow) !important;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            letter-spacing: 0.4px;
+            flex-wrap: wrap;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.4);
+            text-align: center;
+            justify-content: center;
+        }
+        .navbar-pnp .navbar-right-text {
+            color: #f0d78c;
+            font-weight: 600;
+            font-size: 1rem;
+            text-align: right;
+            letter-spacing: 0.4px;
+        }
+        .navbar-pnp .btn-edit-top {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1.5px solid rgba(255, 255, 255, 0.4);
+            color: #fff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        .navbar-pnp .btn-edit-top:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: #fff;
+            color: #fff;
+            box-shadow: 0 0 12px rgba(255, 215, 0, 0.4);
+        }
+        .tab-pane {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1.6rem 1.4rem;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+        .nav-tabs .nav-link {
+            color: var(--pnp-green);
+            font-weight: 600;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 0.7rem 0.7rem 0 0;
+            margin-right: 3px;
+            background: #dde3e8;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .nav-tabs .nav-link.active {
+            background: var(--card-bg);
+            color: var(--pnp-green);
+            border-bottom: 4px solid var(--pnp-yellow);
+            font-weight: 700;
+        }
+        .card-stat {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 1rem 0.7rem;
+            text-align: center;
+            transition: all 0.25s;
+            border-left: 6px solid var(--pnp-green);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .card-stat:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+        }
+        .card-stat.incidencia-card {
+            border-left-color: var(--pnp-red);
+        }
+        .card-stat.produccion-card {
+            border-left-color: var(--pnp-green);
+        }
+        .icon-circle {
+            background: var(--pnp-green);
+            color: white;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 0.4rem;
+            font-size: 1.3rem;
+        }
+        .icon-circle.inc-icon {
+            background: var(--pnp-red);
+        }
+        .icon-circle.prod-icon {
+            background: var(--pnp-green);
+        }
+        .filter-bar {
+            background: #f8f9fb;
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1.4rem;
+            box-shadow: var(--shadow);
+        }
+        .btn-pnp {
+            background: var(--pnp-green);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-pnp:hover {
+            background: #144a29;
+            color: white;
+        }
+        .btn-outline-pnp {
+            border: 1.5px solid var(--pnp-green);
+            color: var(--pnp-green);
+            font-weight: 600;
+            background: transparent;
+        }
+        .btn-outline-pnp:hover {
+            background: var(--pnp-green);
+            color: white;
+        }
+        .btn-yellow {
+            background: var(--pnp-yellow);
+            color: #1a1a1a;
+            border: none;
+            font-weight: 600;
+        }
+        .btn-yellow:hover {
+            background: #b88915;
+            color: #000;
+        }
+        .table-pnp th {
+            background: var(--pnp-green);
+            color: white;
+            font-weight: 500;
+            font-size: 0.85rem;
+            vertical-align: middle;
+        }
+        .table-pnp td {
+            vertical-align: middle;
+            font-size: 0.85rem;
+        }
+        .table-pnp tbody tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        .table-pnp.incidencia-table th {
+            background: var(--pnp-red);
+        }
+        .table-pnp.produccion-table th {
+            background: var(--pnp-green);
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 340px;
+            margin-bottom: 1.2rem;
+        }
+        .section-title {
+            border-left: 5px solid var(--pnp-green);
+            padding-left: 12px;
+            margin: 1.5rem 0 1rem;
+            font-weight: 700;
+            color: var(--pnp-black);
+            font-size: 1.25rem;
+        }
+        .subsection-title {
+            border-left: 4px solid var(--pnp-yellow);
+            padding-left: 10px;
+            margin: 1.2rem 0 0.8rem;
+            font-weight: 700;
+            color: #333;
+            font-size: 1.1rem;
+        }
+        .trim-section-title {
+            background: linear-gradient(90deg, #f8f9fb, #fff);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            font-weight: 700;
+            font-size: 1.15rem;
+            margin: 1.8rem 0 1rem;
+        }
+        .chart-label {
+            font-weight: 700;
+            font-size: 0.95rem;
+            text-align: center;
+            margin-top: 0.3rem;
+        }
+        .color-picker-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #fff;
+            border-radius: 0.6rem;
+            padding: 0.7rem 1rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 0.8rem;
+        }
+        .color-picker-bar label {
+            font-weight: 600;
+            font-size: 0.78rem;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .color-picker-bar input[type="color"] {
+            width: 30px;
+            height: 26px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            cursor: pointer;
+            padding: 1px;
+        }
+        .title-bar {
+            background: #fff;
+            border-radius: var(--radius);
+            padding: 0.8rem 1.2rem;
+            margin-bottom: 0.5rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .title-bar h5 {
+            margin: 0;
+            font-weight: 700;
+            color: var(--pnp-black);
+            letter-spacing: 0.3px;
+            font-size: 1.2rem;
+        }
+        .modal-edit .modal-header {
+            background: linear-gradient(135deg, #0f3b21, #1a5632);
+            color: white;
+        }
+        .modal-edit .nav-pills .nav-link.active {
+            background: var(--pnp-yellow);
+            color: #1a1a1a;
+            font-weight: 700;
+        }
+        .modal-edit .nav-pills .nav-link {
+            color: var(--pnp-green);
+            font-weight: 600;
+        }
+        footer {
+            color: #6c757d;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 2rem;
+            padding: 1rem;
+            font-weight: 500;
+        }
+        .badge-inc {
+            background: var(--pnp-red);
+            color: #fff;
+            padding: 0.2em 0.6em;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+        }
+        .badge-prod {
+            background: var(--pnp-green);
+            color: #fff;
+            padding: 0.2em 0.6em;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+        }
+        @media (max-width: 768px) {
+            .chart-container {
+                height: 250px;
+            }
+            .navbar-pnp .navbar-brand {
+                font-size: 0.9rem;
+                flex-direction: column;
+            }
+            .title-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-pnp navbar-expand-lg sticky-top">
+        <div class="container d-flex justify-content-between align-items-center flex-wrap">
+            <a class="navbar-brand mx-auto" href="#">
+                <span style="display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;">
+                    <i class="bi bi-shield-fill" style="font-size:1.8rem;color:var(--pnp-yellow);"></i>
+                    <span style="color:#f0d78c;font-weight:700;font-size:1rem;letter-spacing:0.5px;line-height:1.3;">
+                        REGIÓN POLICIAL<br>LA LIBERTAD
+                    </span>
+                    <span style="color:#e6c44d;font-weight:700;font-size:1.2rem;letter-spacing:0.8px;text-transform:uppercase;border-left:1px solid #f0d78c;padding-left:10px;">
+                        COMISARIA PNP<br>BELLAVISTA "B"
+                    </span>
+                </span>
+            </a>
+            <div class="d-flex align-items-center gap-2 flex-wrap ms-auto">
+                <span class="navbar-right-text d-none d-lg-block me-2" style="font-size:1rem;">POLICÍA NACIONAL DEL PERÚ</span>
+                <button class="btn-edit-top" data-bs-toggle="modal" data-bs-target="#editModal">
+                    <i class="bi bi-pencil-square me-1"></i> Editar Datos
+                </button>
+            </div>
+        </div>
+    </nav>
+    <div class="container my-3">
+        <div class="title-bar text-center">
+            <h5><i class="bi bi-bar-chart-steps me-2" style="color:var(--pnp-green);"></i>DASHBOARD ESTADÍSTICO CPNP BELLAVISTA "B" 2026</h5>
+        </div>
+        <ul class="nav nav-tabs" id="dashboardTabs" role="tablist">
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#incidencia">📋 Incidencia</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#produccion">📊 Producción</button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#trimestral">📅 Trimestral</button></li>
+        </ul>
+        <div class="tab-content mt-0">
+            <!-- INCIDENCIA -->
+            <div class="tab-pane fade show active" id="incidencia">
+                <div class="filter-bar row g-3">
+                    <div class="col-md-3"><label class="fw-semibold">Mes 1</label><select id="incMonth1" class="form-select inc-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Mes 2</label><select id="incMonth2" class="form-select inc-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Mes 3</label><select id="incMonth3" class="form-select inc-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Modalidad</label><select id="incDelitoSelect" class="form-select inc-month-sel"></select></div>
+                </div>
+                <div class="row g-3 mb-4" id="incKpiRow"></div>
+                <div class="row">
+                    <div class="col-lg-7"><div class="chart-container"><canvas id="incBarChart"></canvas></div></div>
+                    <div class="col-lg-5"><div class="chart-container"><canvas id="incLineChart"></canvas></div></div>
+                </div>
+                <h6 class="section-title"><i class="bi bi-table me-2"></i>Comparativa Mensual (Mes 1 vs Mes 2)</h6>
+                <div class="table-responsive" id="incComparativaTable"></div>
+                <h6 class="section-title mt-3"><i class="bi bi-table me-2"></i>Comparativa Mensual (Mes 2 vs Mes 3)</h6>
+                <div class="table-responsive" id="incComparativaTable2"></div>
+                <h6 class="section-title mt-4"><i class="bi bi-file-earmark-bar-graph me-2"></i>Resumen General de Incidencia (3 meses)</h6>
+                <div class="table-responsive" id="resumenIncTable"></div>
+            </div>
+            <!-- PRODUCCIÓN -->
+            <div class="tab-pane fade" id="produccion">
+                <div class="filter-bar row g-3">
+                    <div class="col-md-3"><label class="fw-semibold">Mes 1</label><select id="prodMonth1" class="form-select prod-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Mes 2</label><select id="prodMonth2" class="form-select prod-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Mes 3</label><select id="prodMonth3" class="form-select prod-month-sel"></select></div>
+                    <div class="col-md-3"><label class="fw-semibold">Tipo producción</label><select id="prodTipoSelect" class="form-select prod-month-sel"></select></div>
+                </div>
+                <div class="row g-3 mb-4" id="prodKpiRow"></div>
+                <div class="row">
+                    <div class="col-lg-7"><div class="chart-container"><canvas id="prodBarChart"></canvas></div></div>
+                    <div class="col-lg-5"><div class="chart-container"><canvas id="prodLineChart"></canvas></div></div>
+                </div>
+                <h6 class="section-title"><i class="bi bi-table me-2"></i>Comparativa Producción (Mes 1 vs Mes 2)</h6>
+                <div class="table-responsive" id="prodComparativaTable"></div>
+                <h6 class="section-title mt-3"><i class="bi bi-table me-2"></i>Comparativa Producción (Mes 2 vs Mes 3)</h6>
+                <div class="table-responsive" id="prodComparativaTable2"></div>
+                <h6 class="section-title mt-4"><i class="bi bi-file-earmark-bar-graph me-2"></i>Resumen General de Producción (3 meses)</h6>
+                <div class="table-responsive" id="resumenProdTable"></div>
+            </div>
+            <!-- TRIMESTRAL -->
+            <div class="tab-pane fade" id="trimestral">
+                <div class="filter-bar row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="fw-semibold"><i class="bi bi-calendar3 me-1"></i>Trimestre 1</label>
+                        <select id="trimSelect1" class="form-select">
+                            <option value="0">I Trimestre (Ene – Mar 2026)</option>
+                            <option value="1" selected>II Trimestre (Abr – Jun 2026)</option>
+                            <option value="2">III Trimestre (Jul – Sep 2026)</option>
+                            <option value="3">IV Trimestre (Oct – Dic 2026)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="fw-semibold"><i class="bi bi-calendar3 me-1"></i>Trimestre 2</label>
+                        <select id="trimSelect2" class="form-select">
+                            <option value="0">I Trimestre (Ene – Mar 2026)</option>
+                            <option value="1">II Trimestre (Abr – Jun 2026)</option>
+                            <option value="2" selected>III Trimestre (Jul – Sep 2026)</option>
+                            <option value="3">IV Trimestre (Oct – Dic 2026)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="fw-semibold"><i class="bi bi-funnel me-1"></i>Delito General</label>
+                        <select id="trimDelitoGeneral" class="form-select">
+                            <option value="todos">TODOS LOS DELITOS</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="fw-semibold"><i class="bi bi-funnel me-1"></i>Producción</label>
+                        <select id="trimProdResumen" class="form-select">
+                            <option value="todos">TODOS</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- === TRIMESTRE 1 === -->
+                <div class="trim-section-title">📅 TRIMESTRE 1 SELECCIONADO</div>
+                <h6 class="subsection-title"><i class="bi bi-shield-fill-exclamation me-2" style="color:var(--pnp-red);"></i>🔴 INCIDENCIA DEL TRIMESTRE 1</h6>
+                <div class="row g-3 mb-3" id="trimIncKpiRow1"></div>
+                <h6 class="subsection-title"><i class="bi bi-clipboard-check me-2" style="color:var(--pnp-green);"></i>🟢 PRODUCCIÓN DEL TRIMESTRE 1</h6>
+                <div class="row g-3 mb-4" id="trimProdKpiRow1"></div>
+
+                <!-- GRÁFICOS DE BARRAS TRIMESTRE 1 -->
+                <h6 class="section-title" style="font-size:1.3rem;"><i class="bi bi-bar-chart-fill me-2"></i>GRÁFICOS DE BARRAS – TRIMESTRE 1</h6>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:370px;"><canvas id="trimBarIncT1"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-red);">🔴 Incidencia – Trimestre 1</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:370px;"><canvas id="trimBarProdT1"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-green);">🟢 Producción – Trimestre 1</p>
+                    </div>
+                </div>
+
+                <!-- TOP 5 Y PRODUCCIÓN CIRCULAR TRIMESTRE 1 -->
+                <h6 class="section-title mt-4" style="font-size:1.3rem;"><i class="bi bi-pie-chart-fill me-2"></i>TOP 5 INCIDENCIA Y PRODUCCIÓN – TRIMESTRE 1</h6>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:380px;"><canvas id="trimPieIncT1"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-red);">🔴 Top 5 Delitos – Trimestre 1</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:380px;"><canvas id="trimPieProdT1"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-green);">🟢 Producción Clave – Trimestre 1</p>
+                    </div>
+                </div>
+
+                <!-- === TRIMESTRE 2 === -->
+                <div class="trim-section-title mt-5">📅 TRIMESTRE 2 SELECCIONADO</div>
+                <h6 class="subsection-title"><i class="bi bi-shield-fill-exclamation me-2" style="color:var(--pnp-red);"></i>🔴 INCIDENCIA DEL TRIMESTRE 2</h6>
+                <div class="row g-3 mb-3" id="trimIncKpiRow2"></div>
+                <h6 class="subsection-title"><i class="bi bi-clipboard-check me-2" style="color:var(--pnp-green);"></i>🟢 PRODUCCIÓN DEL TRIMESTRE 2</h6>
+                <div class="row g-3 mb-4" id="trimProdKpiRow2"></div>
+
+                <!-- GRÁFICOS DE BARRAS TRIMESTRE 2 -->
+                <h6 class="section-title" style="font-size:1.3rem;"><i class="bi bi-bar-chart-fill me-2"></i>GRÁFICOS DE BARRAS – TRIMESTRE 2</h6>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:370px;"><canvas id="trimBarIncT2"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-red);">🔴 Incidencia – Trimestre 2</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:370px;"><canvas id="trimBarProdT2"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-green);">🟢 Producción – Trimestre 2</p>
+                    </div>
+                </div>
+
+                <!-- TOP 5 Y PRODUCCIÓN CIRCULAR TRIMESTRE 2 -->
+                <h6 class="section-title mt-4" style="font-size:1.3rem;"><i class="bi bi-pie-chart-fill me-2"></i>TOP 5 INCIDENCIA Y PRODUCCIÓN – TRIMESTRE 2</h6>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:380px;"><canvas id="trimPieIncT2"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-red);">🔴 Top 5 Delitos – Trimestre 2</p>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="chart-container" style="height:380px;"><canvas id="trimPieProdT2"></canvas></div>
+                        <p class="chart-label" style="color:var(--pnp-green);">🟢 Producción Clave – Trimestre 2</p>
+                    </div>
+                </div>
+
+                <!-- CUADROS COMPARATIVOS -->
+                <h6 class="section-title mt-4" style="font-size:1.3rem;"><i class="bi bi-table me-2"></i>Cuadro Comparativo de Incidencia – 10 Delitos Generales (Ambos Trimestres)</h6>
+                <div class="table-responsive" id="trimCompIncTable"></div>
+
+                <h6 class="section-title mt-3" style="font-size:1.3rem;"><i class="bi bi-table me-2"></i>Cuadro Comparativo de Producción (Ambos Trimestres)</h6>
+                <div class="table-responsive" id="trimCompProdTable"></div>
+            </div>
+        </div>
+    </div>
+    <div class="container my-3">
+        <div class="color-picker-bar justify-content-center">
+            <span class="fw-semibold me-1" style="font-size:0.78rem;"><i class="bi bi-palette me-1"></i>Personalizar colores:</span>
+            <label>Verde <input type="color" id="colorGreen" value="#1a5632" title="Color verde principal"></label>
+            <label>Amarillo <input type="color" id="colorYellow" value="#d4a017" title="Color amarillo"></label>
+            <label>Rojo <input type="color" id="colorRed" value="#9b1b20" title="Color rojo"></label>
+            <label>Fondo <input type="color" id="colorBg" value="#e9eef3" title="Fondo de página"></label>
+            <button id="applyColorsBtn" class="btn btn-sm btn-outline-pnp ms-1">Aplicar</button>
+        </div>
+    </div>
+    <footer><i class="bi bi-shield-lock-fill me-1"></i> POLICÍA NACIONAL DEL PERÚ - REGIÓN POLICIAL LA LIBERTAD / DIVOPUS TRUJILLO | DASHBOARD ESTADÍSTICO CPNP BELLAVISTA "B" 2026</footer>
+    <div class="modal fade modal-edit" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editModalLabel"><i class="bi bi-pencil-square me-2"></i>Edición de Datos</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+                </div>
+                <div class="modal-body">
+                    <ul class="nav nav-pills mb-3">
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#editIncidencia">📋 Incidencia</button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#editProduccion">📊 Producción</button></li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane fade show active" id="editIncidencia">
+                            <button id="addIncidenciaRowBtn" class="btn btn-sm btn-outline-pnp mb-2"><i class="bi bi-plus-circle me-1"></i>Nueva modalidad</button>
+                            <div class="table-responsive" id="editIncidenciaTable"></div>
+                        </div>
+                        <div class="tab-pane fade" id="editProduccion">
+                            <button id="addProduccionRowBtn" class="btn btn-sm btn-outline-pnp mb-2"><i class="bi bi-plus-circle me-1"></i>Nuevo tipo producción</button>
+                            <div class="table-responsive" id="editProduccionTable"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="saveDataBtn" class="btn btn-pnp"><i class="bi bi-save me-2"></i>Guardar en navegador</button>
+                    <button id="resetDataBtn" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-2"></i>Restaurar originales</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        (function() {
+            const incidenciaDefaultLabels = [
+                "ROBO A PERSONAS", "ROBO/HURTO DE VEHICULOS", "ROBO EN TRANSPORTE PÚBLICO", "ROBO A DOMICILIOS",
+                "ROBO A COMERCIOS E INSTITUCIONES", "HURTO A PERSONAS", "HURTO A DOMICILIOS",
+                "HURTO A COMERCIOS E INSTITUCIONES", "ESTAFA / ESTAFA AGRAVADA", "EXTORSION",
+                "TENTATIVA DE ROBO / HURTO", "DELITOS INFORMATICOS", "APROPIACION ILICITA",
+                "ABANDONO Y ACTOS DE CRUELDAD CONTRA ANIMALES DOMESTICOS Y SILVESTRES",
+                "HOMICIDIOS", "SUICIDIOS", "FEMINICIDIOS", "SICARIATO", "LESIONES GRAVES", "LESIONES LEVES",
+                "LESIONES POR ACCIDENTE DE TRANSITO", "ACCIDENTE DE TRANSITO FATALES", "SUSTRACCION DE MENOR",
+                "INDUCCION A LA FUGA DE MENOR", "ACTOS CONTRA EL PUDOR", "VIOLACION DOMICILIO",
+                "VIOLACION DE LIBERTAD SEXUAL", "TENTATIVA DE VIOLACION SEXUAL", "ACOSO", "COACCION",
+                "SECUESTROS Y TENTATIVA DE SECUESTROS", "TRATA DE PERSONAS NACIONAL",
+                "TRATA DE PERSONAS EXTRANJERAS", "USURPACION", "DELITO MONETARIO MONEDA NACIONAL",
+                "FALSIFICACION DE DOCUMENTOS", "DESOBEDIENCIA Y RESISTENCIA A LA AUTORIDAD",
+                "ABUSO DE AUTORIDAD", "CORRUPCION DE FUNCIONARIOS", "DETONACIÓN DE EXPLOSIVOS",
+                "DETONACIÓN DE GRANADAS", "FALSA ALARMA (GRANADAS Y EXPLOSIVOS)",
+                "CANTIDAD DE CONFLICTOS SOCIALES", "FALLECIDOS POR CONFLICTOS SOCIALES",
+                "HERIDOS POR CONFLICTOS SOCIALES", "VIOLENCIA FAMILIAR A HOMBRES",
+                "VIOLENCIA FAMILIAR A MUJERES", "VIOLENCIA FAMILIAR A NIÑOS", "USURA",
+                "PERSONAS DESAPARECIDAS"
+            ];
+            let incidenciaData = [
+                [1, 3, 7, 4, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [18, 19, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0],
+                [4, 0, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [6, 9, 8, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [8, 5, 6, 8, 0, 0, 0, 0, 0, 0, 0, 0],
+                [5, 19, 10, 10, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 1, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [4, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [3, 4, 2, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [22, 19, 11, 15, 0, 0, 0, 0, 0, 0, 0, 0],
+                [6, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [4, 1, 1, 2, 0, 0, 0, 0, 0, 0, 0, 0]
+            ];
+            let incidenciaLabels = [...incidenciaDefaultLabels];
+            const produccionDefaultLabels = [
+                "OPERATIVOS REALIZADOS", "PERSONAS INTERVENIDAS", "DETENIDOS EN FLAGRANCIA", "REQUISITORIADOS",
+                "INTERVENIDOS POR ALCOHOLEMIA", "BANDAS DESARTICULADAS", "DETENIDOS POR BANDAS",
+                "MENORES INTERVENIDOS Y RETENIDOS", "INTEG. PANDILLA",
+                "PERSONAS PUESTAS A DISPOSICIÓN DE LA CPNP PARA SU IDENTIFICACION", "ARMAS DE FUEGO",
+                "ARMA DE FUEGO HECHIZA", "REPLICA DE ARMA DE FUEGO", "MUNICIÓN INCAUTADA", "ARMAS BLANCAS",
+                "MATERIAL EXPLOSIVO", "CACERINAS INCAUTADAS", "VEHICULOS INTERVENIDOS", "VEH. RECUPERADOS",
+                "PAPELETAS POR IRNT", "VEHIC. CON REQUISITORIA", "VEHIC. INCAUTADOS", "VEHIC .AL DOV.",
+                "VEHICULOS PUESTOS A DISPOSICION DE LA COMISARIA PNP", "KETES DE PBC",
+                "CLORIDRATO DE COCAINA (ENVOLTORIOS)", "MARIHUANA (ENVOLTORIOS)", "PBC (Kg)",
+                "CLORIDRATO DE COCAINA (Kg)", "MARIHUANA (Kg)", "HOJA DE COCA (Kg)", "PLANTA DE MARIHUANA",
+                "LICENCIA FALSA", "PAPELETAS POR INCUMPLIMIENTO DS", "CELULARES INCAUTADOS / RECUPERADOS"
+            ];
+            let produccionData = [
+                [54, 58, 57, 53, 0, 0, 0, 0, 0, 0, 0, 0],
+                [4950, 6030, 6140, 4290, 0, 0, 0, 0, 0, 0, 0, 0],
+                [12, 30, 24, 20, 0, 0, 0, 0, 0, 0, 0, 0],
+                [6, 4, 5, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 2, 2, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [3227, 3915, 3785, 2905, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [4, 14, 13, 10, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [147, 233, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [6, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+                [2, 0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]
+            ];
+            let produccionLabels = [...produccionDefaultLabels];
+            const monthNames = [
+                "01. Enero", "02. Febrero", "03. Marzo", "04. Abril", "05. Mayo", "06. Junio",
+                "07. Julio", "08. Agosto", "09. Setiembre", "10. Octubre", "11. Noviembre", "12. Diciembre"
+            ];
+            const trimNames = ["I Trimestre (Ene–Mar)", "II Trimestre (Abr–Jun)", "III Trimestre (Jul–Sep)",
+                "IV Trimestre (Oct–Dic)"
+            ];
+            const catInc = [
+                { nombre: "CONTRA EL PATRIMONIO", indices: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13] },
+                { nombre: "CONTRA LA VIDA EL CUERPO Y LA SALUD", indices: [14, 15, 16, 17, 18, 19, 20, 21] },
+                { nombre: "CONTRA LA FAMILIA", indices: [22, 23] },
+                { nombre: "CONTRA LA LIBERTAD", indices: [24, 25, 26, 27, 28, 29, 30, 31, 32, 33] },
+                { nombre: "CONTRA LA FE PUBLICA / ORDEN FINANCIERO", indices: [34, 35] },
+                { nombre: "CONTRA LA ADMINISTRACIÓN PÚBLICA", indices: [36, 37, 38] },
+                { nombre: "DETONACIONES", indices: [39, 40, 41] },
+                { nombre: "CONFLICTOS SOCIALES", indices: [42, 43, 44] },
+                { nombre: "VIOLENCIA FAMILIAR (Ley 30364)", indices: [45, 46, 47] },
+                { nombre: "CONTRA LA CONFIANZA Y BUENA FE", indices: [48] },
+                { nombre: "DESAPARECIDOS", indices: [49] }
+            ];
+            const prodResumen = [
+                { nombre: "Operativos Policiales", idx: [0] },
+                { nombre: "Detenidos en Flagrancia", idx: [2] },
+                { nombre: "Requisitoriados", idx: [3] },
+                { nombre: "Bandas Desarticuladas", idx: [5] },
+                { nombre: "Menores Intervenidos y Retenidos", idx: [7] },
+                { nombre: "Armas (fuego + réplicas + blancas)", idx: [10, 12, 14] },
+                { nombre: "Vehículos con Requisitoria", idx: [20] },
+                { nombre: "Vehículos Incautados", idx: [21] },
+                { nombre: "Ketes de PBC", idx: [24] },
+                { nombre: "Marihuana (envoltorios)", idx: [26] },
+                { nombre: "Celulares Incautados / Recuperados", idx: [34] },
+                { nombre: "Personas Intervenidas", idx: [1] },
+                { nombre: "Vehículos Intervenidos", idx: [17] }
+            ];
+            const INDICE_DROGA_COMISADA = [24, 25, 26];
+            let incBarChart, incLineChart, prodBarChart, prodLineChart;
+            let trimBarIncT1, trimBarProdT1, trimBarIncT2, trimBarProdT2;
+            let trimPieIncT1, trimPieIncT2, trimPieProdT1, trimPieProdT2;
+
+            function buildMonthSelect(id, defaultValue = 'todos') {
+                const sel = document.getElementById(id);
+                if (!sel) return;
+                sel.innerHTML = '<option value="todos">Todos los meses</option>';
+                monthNames.forEach((n, i) => sel.innerHTML += `<option value="${i}">${n}</option>`);
+                sel.value = defaultValue;
+            }
+
+            function getTwoMonths(s1, s2) {
+                const months = [];
+                if (s1 && s1.value !== 'todos' && s1.value !== '') months.push(parseInt(s1.value));
+                if (s2 && s2.value !== 'todos' && s2.value !== '') months.push(parseInt(s2.value));
+                return [...new Set(months)].slice(0, 2);
+            }
+
+            function getThreeMonths(s1, s2, s3) {
+                const months = [];
+                if (s1 && s1.value !== 'todos' && s1.value !== '') months.push(parseInt(s1.value));
+                if (s2 && s2.value !== 'todos' && s2.value !== '') months.push(parseInt(s2.value));
+                if (s3 && s3.value !== 'todos' && s3.value !== '') months.push(parseInt(s3.value));
+                return [...new Set(months)].slice(0, 3);
+            }
+
+            function getIncColorRank(values) {
+                const indexed = values.map((v, i) => ({ v, i }));
+                const sorted = [...indexed].sort((a, b) => b.v - a.v);
+                const colors = new Array(values.length);
+                if (sorted.length >= 3) {
+                    colors[sorted[0].i] = '#9b1b20';
+                    colors[sorted[1].i] = '#c0392b';
+                    for (let k = 2; k < sorted.length; k++) colors[sorted[k].i] = '#e74c3c';
+                } else if (sorted.length === 2) {
+                    colors[sorted[0].i] = '#9b1b20';
+                    colors[sorted[1].i] = '#c0392b';
+                } else if (sorted.length === 1) {
+                    colors[sorted[0].i] = '#9b1b20';
+                }
+                return colors;
+            }
+
+            function getProdColorRank(values) {
+                const indexed = values.map((v, i) => ({ v, i }));
+                const sorted = [...indexed].sort((a, b) => b.v - a.v);
+                const colors = new Array(values.length);
+                if (sorted.length >= 3) {
+                    colors[sorted[0].i] = '#1a5632';
+                    colors[sorted[1].i] = '#2d7a4f';
+                    for (let k = 2; k < sorted.length; k++) colors[sorted[k].i] = '#4caf50';
+                } else if (sorted.length === 2) {
+                    colors[sorted[0].i] = '#1a5632';
+                    colors[sorted[1].i] = '#2d7a4f';
+                } else if (sorted.length === 1) {
+                    colors[sorted[0].i] = '#1a5632';
+                }
+                return colors;
+            }
+
+            function sortByTotalDesc(arr, totalFn) {
+                return [...arr].sort((a, b) => totalFn(b) - totalFn(a));
+            }
+
+            // --- RENDER INCIDENCIA ---
+            function renderIncidencia() {
+                let mi = getThreeMonths(
+                    document.getElementById('incMonth1'),
+                    document.getElementById('incMonth2'),
+                    document.getElementById('incMonth3')
+                );
+                if (mi.length === 0) mi = [0, 1, 2];
+                if (mi.length === 1) mi = [mi[0], mi[0] === 11 ? 10 : mi[0] + 1, mi[0] === 11 ? 9 : (mi[0] + 2 > 11 ? 11 : mi[0] + 2)];
+                if (mi.length === 2) mi = [mi[0], mi[1], mi[1] === 11 ? 10 : mi[1] + 1];
+                mi = [...new Set(mi)].slice(0, 3);
+                const dv = document.getElementById('incDelitoSelect').value;
+                let fd, lb;
+                if (dv === 'todos') {
+                    fd = [Array(12).fill(0).map((_, m) => incidenciaData.reduce((s, r) => s + r[m], 0))];
+                    lb = ['TOTAL DELITOS'];
+                } else {
+                    const idx = parseInt(dv);
+                    fd = [incidenciaData[idx]];
+                    lb = [incidenciaLabels[idx]];
+                }
+                const totals = mi.map(m => fd[0][m]);
+                document.getElementById('incKpiRow').innerHTML = `
+                    <div class="col-sm-4"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-exclamation-triangle-fill"></i></div><h4>${totals.reduce((a,b)=>a+b,0)}</h4><small>Incidencia total</small></div></div>
+                    <div class="col-sm-4"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-bar-chart-fill"></i></div><h4>${mi.length}</h4><small>Meses seleccionados</small></div></div>
+                    <div class="col-sm-4"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-arrow-up-right-circle"></i></div><h4>${Math.max(...totals,0)}</h4><small>Pico mensual</small></div></div>`;
+                if (incBarChart) incBarChart.destroy();
+                if (incLineChart) incLineChart.destroy();
+                const barColors = getIncColorRank(totals);
+                incBarChart = new Chart(document.getElementById('incBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: mi.map(m => monthNames[m]),
+                        datasets: fd.map((r, i) => ({ label: lb[i], data: mi.map(m => r[m]), backgroundColor: barColors, borderRadius: 6 }))
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: true, text: '📋 Incidencia Mensual', font: { size: 16 } } }, scales: { y: { beginAtZero: true } } }
+                });
+                incLineChart = new Chart(document.getElementById('incLineChart'), {
+                    type: 'line',
+                    data: {
+                        labels: mi.map(m => monthNames[m]),
+                        datasets: fd.map((r, i) => ({ label: lb[i], data: mi.map(m => r[m]), borderColor: '#9b1b20', backgroundColor: 'rgba(155,27,32,0.15)', fill: true, tension: 0.4, pointBackgroundColor: '#9b1b20', pointRadius: 5 }))
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: true, text: '📈 Tendencia Incidencia', font: { size: 16 } } }, scales: { y: { beginAtZero: true } } }
+                });
+                const cmp = getTwoMonths(document.getElementById('incMonth1'), document.getElementById('incMonth2'));
+                let cmpMonths = cmp.length === 2 ? cmp : (cmp.length === 1 ? [cmp[0], cmp[0] === 11 ? 10 : cmp[0] + 1] : [0, 1]);
+                renderComparativaTable('incComparativaTable', cmpMonths, fd, lb, 'Modalidad', 'incidencia');
+                const cmp2 = getTwoMonths(document.getElementById('incMonth2'), document.getElementById('incMonth3'));
+                let cmpMonths2 = cmp2.length === 2 ? cmp2 : (cmp2.length === 1 ? [cmp2[0], cmp2[0] === 11 ? 10 : cmp2[0] + 1] : [1, 2]);
+                renderComparativaTable('incComparativaTable2', cmpMonths2, fd, lb, 'Modalidad', 'incidencia');
+                renderResumenInc(mi);
+            }
+
+            function renderComparativaTable(elementId, cmpMonths, fd, lb, colName, type) {
+                let htmlCmp = `<table class="table table-bordered table-pnp ${type === 'incidencia' ? 'incidencia-table' : 'produccion-table'}"><thead><tr><th>${colName}</th>`;
+                cmpMonths.forEach(m => htmlCmp += `<th>${monthNames[m]}</th>`);
+                htmlCmp += '<th>Variación</th><th>%</th><th>Tend.</th></tr></thead><tbody>';
+                // Ordenar por total descendente
+                const rows = fd.map((row, i) => {
+                    const v1 = row[cmpMonths[0]], v2 = row[cmpMonths[1]], dif = v2 - v1,
+                        pct = v1 === 0 ? (v2 === 0 ? 0 : 100) : ((dif / v1) * 100).toFixed(1);
+                    return { label: lb[i], v1, v2, dif, pct };
+                });
+                rows.sort((a, b) => (b.v1 + b.v2) - (a.v1 + a.v2));
+                rows.forEach(r => {
+                    const difSign = r.dif >= 0 ? '+' : '';
+                    htmlCmp += `<tr><td><strong>${r.label}</strong></td><td>${r.v1}</td><td>${r.v2}</td><td style="color:${r.dif>=0?'#9b1b20':'#1a5632'};">${difSign}${r.dif}</td><td>${r.pct}%</td><td>${r.dif>0?'🔴⬆️':r.dif<0?'🟢⬇️':'🟡➡️'}</td></tr>`;
+                });
+                htmlCmp += '</tbody></table>';
+                document.getElementById(elementId).innerHTML = htmlCmp;
+            }
+
+            function renderResumenInc(mi) {
+                if (!mi || mi.length === 0) mi = [0, 1, 2];
+                const catTotals = catInc.map(cat => {
+                    let total = 0;
+                    mi.forEach(m => { total += cat.indices.reduce((s, i) => s + incidenciaData[i][m], 0); });
+                    return { nombre: cat.nombre, total, indices: cat.indices };
+                });
+                const sorted = sortByTotalDesc(catTotals, c => c.total);
+                let htm = '<table class="table table-bordered table-pnp incidencia-table"><thead><tr><th>Delito General</th>';
+                mi.forEach(m => htm += `<th>${monthNames[m]}</th>`);
+                htm += '<th>Total</th></tr></thead><tbody>';
+                sorted.forEach(cat => {
+                    htm += `<tr><td><strong>${cat.nombre}</strong></td>`;
+                    let rowTotal = 0;
+                    mi.forEach(m => {
+                        let suma = cat.indices.reduce((s, i) => s + incidenciaData[i][m], 0);
+                        htm += `<td>${suma}</td>`;
+                        rowTotal += suma;
+                    });
+                    htm += `<td><strong>${rowTotal}</strong></td></tr>`;
+                });
+                htm += '</tbody></table>';
+                document.getElementById('resumenIncTable').innerHTML = htm;
+            }
+
+            // --- RENDER PRODUCCIÓN ---
+            function renderProduccion() {
+                let mi = getThreeMonths(
+                    document.getElementById('prodMonth1'),
+                    document.getElementById('prodMonth2'),
+                    document.getElementById('prodMonth3')
+                );
+                if (mi.length === 0) mi = [0, 1, 2];
+                if (mi.length === 1) mi = [mi[0], mi[0] === 11 ? 10 : mi[0] + 1, mi[0] === 11 ? 9 : (mi[0] + 2 > 11 ? 11 : mi[0] + 2)];
+                if (mi.length === 2) mi = [mi[0], mi[1], mi[1] === 11 ? 10 : mi[1] + 1];
+                mi = [...new Set(mi)].slice(0, 3);
+                const tv = document.getElementById('prodTipoSelect').value;
+                let fd, lb;
+                if (tv === 'todos') {
+                    fd = [Array(12).fill(0).map((_, m) => produccionData.reduce((s, r) => s + r[m], 0))];
+                    lb = ['TOTAL PRODUCCIÓN'];
+                } else {
+                    const idx = parseInt(tv);
+                    fd = [produccionData[idx]];
+                    lb = [produccionLabels[idx]];
+                }
+                const totals = mi.map(m => fd[0][m]);
+                document.getElementById('prodKpiRow').innerHTML = `
+                    <div class="col-sm-4"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-bullseye"></i></div><h4>${totals.reduce((a,b)=>a+b,0)}</h4><small>Total producción</small></div></div>
+                    <div class="col-sm-4"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-calendar-check"></i></div><h4>${mi.length}</h4><small>Meses seleccionados</small></div></div>
+                    <div class="col-sm-4"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-graph-up"></i></div><h4>${Math.max(...totals,0)}</h4><small>Máximo mensual</small></div></div>`;
+                if (prodBarChart) prodBarChart.destroy();
+                if (prodLineChart) prodLineChart.destroy();
+                const barColors = getProdColorRank(totals);
+                prodBarChart = new Chart(document.getElementById('prodBarChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: mi.map(m => monthNames[m]),
+                        datasets: fd.map((r, i) => ({ label: lb[i], data: mi.map(m => r[m]), backgroundColor: barColors, borderRadius: 6 }))
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: true, text: '📊 Producción Mensual', font: { size: 16 } } }, scales: { y: { beginAtZero: true } } }
+                });
+                prodLineChart = new Chart(document.getElementById('prodLineChart'), {
+                    type: 'line',
+                    data: {
+                        labels: mi.map(m => monthNames[m]),
+                        datasets: fd.map((r, i) => ({ label: lb[i], data: mi.map(m => r[m]), borderColor: '#1a5632', backgroundColor: 'rgba(26,86,50,0.15)', fill: true, tension: 0.4, pointBackgroundColor: '#1a5632', pointRadius: 5 }))
+                    },
+                    options: { responsive: true, plugins: { legend: { position: 'bottom' }, title: { display: true, text: '📈 Tendencia Producción', font: { size: 16 } } }, scales: { y: { beginAtZero: true } } }
+                });
+                const cmp = getTwoMonths(document.getElementById('prodMonth1'), document.getElementById('prodMonth2'));
+                let cmpMonths = cmp.length === 2 ? cmp : (cmp.length === 1 ? [cmp[0], cmp[0] === 11 ? 10 : cmp[0] + 1] : [0, 1]);
+                renderComparativaTable('prodComparativaTable', cmpMonths, fd, lb, 'Tipo producción', 'produccion');
+                const cmp2 = getTwoMonths(document.getElementById('prodMonth2'), document.getElementById('prodMonth3'));
+                let cmpMonths2 = cmp2.length === 2 ? cmp2 : (cmp2.length === 1 ? [cmp2[0], cmp2[0] === 11 ? 10 : cmp2[0] + 1] : [1, 2]);
+                renderComparativaTable('prodComparativaTable2', cmpMonths2, fd, lb, 'Tipo producción', 'produccion');
+                renderResumenProd(mi);
+            }
+
+            function renderResumenProd(mi) {
+                if (!mi || mi.length === 0) mi = [0, 1, 2];
+                const items = prodResumen.map(p => {
+                    let total = 0;
+                    mi.forEach(m => { total += p.idx.reduce((s, i) => s + produccionData[i][m], 0); });
+                    return { nombre: p.nombre, total, idx: p.idx };
+                });
+                const sorted = sortByTotalDesc(items, it => it.total);
+                let htp = '<table class="table table-bordered table-pnp produccion-table"><thead><tr><th>Producción Clave</th>';
+                mi.forEach(m => htp += `<th>${monthNames[m]}</th>`);
+                htp += '<th>Total</th></tr></thead><tbody>';
+                sorted.forEach(p => {
+                    htp += `<tr><td><strong>${p.nombre}</strong></td>`;
+                    let rowTotal = 0;
+                    mi.forEach(m => {
+                        let suma = p.idx.reduce((s, i) => s + produccionData[i][m], 0);
+                        htp += `<td>${suma}</td>`;
+                        rowTotal += suma;
+                    });
+                    htp += `<td><strong>${rowTotal}</strong></td></tr>`;
+                });
+                htp += '</tbody></table>';
+                document.getElementById('resumenProdTable').innerHTML = htp;
+            }
+
+            // --- TRIMESTRAL ---
+            function getTrimestreMeses(trimIdx) {
+                if (trimIdx === 0) return [0, 1, 2];
+                if (trimIdx === 1) return [3, 4, 5];
+                if (trimIdx === 2) return [6, 7, 8];
+                return [9, 10, 11];
+            }
+
+            function calcularProduccionTrimestral(prVal) {
+                if (prVal === 'todos') {
+                    const sumaMensual = Array(12).fill(0).map((_, m) =>
+                        prodResumen.reduce((s, p) => s + p.idx.reduce((ss, i) => ss + produccionData[i][m], 0), 0));
+                    return { datos: [sumaMensual], etiqueta: 'TODA LA PRODUCCIÓN' };
+                } else {
+                    const pr = prodResumen[parseInt(prVal)];
+                    const sumaMensual = Array(12).fill(0).map((_, m) =>
+                        pr.idx.reduce((s, i) => s + produccionData[i][m], 0));
+                    return { datos: [sumaMensual], etiqueta: pr.nombre };
+                }
+            }
+
+            function calcularIncidenciaFiltrada(dgVal) {
+                if (dgVal === 'todos') {
+                    const datos = [Array(12).fill(0).map((_, m) => incidenciaData.reduce((s, r) => s + r[m], 0))];
+                    return { datos, etiqueta: 'TODOS LOS DELITOS' };
+                } else {
+                    const cat = catInc[parseInt(dgVal)];
+                    const datos = [Array(12).fill(0).map((_, m) => cat.indices.reduce((s, i) => s + incidenciaData[i][m], 0))];
+                    return { datos, etiqueta: cat.nombre };
+                }
+            }
+
+            function renderIncKpiRow(elementId, mesesTrim, incFiltrada, labelFiltrada) {
+                const incTotal = mesesTrim.reduce((s, m) => s + incFiltrada[0][m], 0);
+                const incVals = mesesTrim.map(m => incFiltrada[0][m]);
+                const variacion = incVals.length >= 2 ? (incVals[incVals.length - 1] - incVals[0]) : 0;
+                const signoVar = variacion >= 0 ? '+' : '';
+                document.getElementById(elementId).innerHTML = `
+                    <div class="col-sm-6 col-md-3"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-shield-fill-exclamation"></i></div><h4>${incTotal}</h4><small>🔴 ${labelFiltrada}</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-graph-up-arrow"></i></div><h4>${Math.max(...incVals,0)}</h4><small>Pico máximo mensual</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-calculator"></i></div><h4>${mesesTrim.length>0?(incTotal/mesesTrim.length).toFixed(1):0}</h4><small>Promedio mensual</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat incidencia-card"><div class="icon-circle inc-icon"><i class="bi bi-arrow-repeat"></i></div><h4>${signoVar}${variacion}</h4><small>Variación en el trimestre</small></div></div>`;
+            }
+
+            function renderProdKpiRow(elementId, mesesTrim, prodFiltrada, labelFiltrada) {
+                const prodTotal = mesesTrim.reduce((s, m) => s + prodFiltrada[0][m], 0);
+                const prodVals = mesesTrim.map(m => prodFiltrada[0][m]);
+                const variacion = prodVals.length >= 2 ? (prodVals[prodVals.length - 1] - prodVals[0]) : 0;
+                const signoVar = variacion >= 0 ? '+' : '';
+                document.getElementById(elementId).innerHTML = `
+                    <div class="col-sm-6 col-md-3"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-clipboard-check"></i></div><h4>${prodTotal}</h4><small>🟢 ${labelFiltrada}</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-graph-up-arrow"></i></div><h4>${Math.max(...prodVals,0)}</h4><small>Pico máximo mensual</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-calculator"></i></div><h4>${mesesTrim.length>0?(prodTotal/mesesTrim.length).toFixed(1):0}</h4><small>Promedio mensual</small></div></div>
+                    <div class="col-sm-6 col-md-3"><div class="card-stat produccion-card"><div class="icon-circle prod-icon"><i class="bi bi-arrow-repeat"></i></div><h4>${signoVar}${variacion}</h4><small>Variación en el trimestre</small></div></div>`;
+            }
+
+            function getTop5Delitos(mesesTrim) {
+                const sums = incidenciaData.map((row, i) => ({
+                    label: incidenciaLabels[i],
+                    total: mesesTrim.reduce((s, m) => s + row[m], 0),
+                    idx: i
+                }));
+                sums.sort((a, b) => b.total - a.total);
+                return sums.slice(0, 5);
+            }
+
+            function renderTrimestral() {
+                const trimIdx1 = parseInt(document.getElementById('trimSelect1').value);
+                const trimIdx2 = parseInt(document.getElementById('trimSelect2').value);
+                const mesesT1 = getTrimestreMeses(trimIdx1);
+                const mesesT2 = getTrimestreMeses(trimIdx2);
+                const dgVal = document.getElementById('trimDelitoGeneral').value;
+                const prVal = document.getElementById('trimProdResumen').value;
+
+                const { datos: incFiltrada, etiqueta: incLabelFiltrada } = calcularIncidenciaFiltrada(dgVal);
+                const { datos: prodFiltrada, etiqueta: prodLabelFiltrada } = calcularProduccionTrimestral(prVal);
+
+                // KPIs Incidencia
+                renderIncKpiRow('trimIncKpiRow1', mesesT1, incFiltrada, incLabelFiltrada);
+                renderIncKpiRow('trimIncKpiRow2', mesesT2, incFiltrada, incLabelFiltrada);
+                // KPIs Producción
+                renderProdKpiRow('trimProdKpiRow1', mesesT1, prodFiltrada, prodLabelFiltrada);
+                renderProdKpiRow('trimProdKpiRow2', mesesT2, prodFiltrada, prodLabelFiltrada);
+
+                const incValsT1 = mesesT1.map(m => incFiltrada[0][m]);
+                const incValsT2 = mesesT2.map(m => incFiltrada[0][m]);
+                const prodValsT1 = mesesT1.map(m => prodFiltrada[0][m]);
+                const prodValsT2 = mesesT2.map(m => prodFiltrada[0][m]);
+
+                [trimBarIncT1, trimBarProdT1, trimBarIncT2, trimBarProdT2,
+                    trimPieIncT1, trimPieIncT2, trimPieProdT1, trimPieProdT2
+                ].forEach(ch => { if (ch) ch.destroy(); });
+
+                // Barras T1 Incidencia
+                trimBarIncT1 = new Chart(document.getElementById('trimBarIncT1'), {
+                    type: 'bar',
+                    data: { labels: mesesT1.map(m => monthNames[m]), datasets: [{ label: '🔴 ' + incLabelFiltrada, data: incValsT1, backgroundColor: getIncColorRank(incValsT1), borderRadius: 6 }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Incidencia – ' + trimNames[trimIdx1], font: { size: 15 } }, legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+                });
+                // Barras T1 Producción
+                trimBarProdT1 = new Chart(document.getElementById('trimBarProdT1'), {
+                    type: 'bar',
+                    data: { labels: mesesT1.map(m => monthNames[m]), datasets: [{ label: '🟢 ' + prodLabelFiltrada, data: prodValsT1, backgroundColor: getProdColorRank(prodValsT1), borderRadius: 6 }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Producción – ' + trimNames[trimIdx1], font: { size: 15 } }, legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+                });
+                // Barras T2 Incidencia
+                trimBarIncT2 = new Chart(document.getElementById('trimBarIncT2'), {
+                    type: 'bar',
+                    data: { labels: mesesT2.map(m => monthNames[m]), datasets: [{ label: '🔴 ' + incLabelFiltrada, data: incValsT2, backgroundColor: getIncColorRank(incValsT2), borderRadius: 6 }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Incidencia – ' + trimNames[trimIdx2], font: { size: 15 } }, legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+                });
+                // Barras T2 Producción
+                trimBarProdT2 = new Chart(document.getElementById('trimBarProdT2'), {
+                    type: 'bar',
+                    data: { labels: mesesT2.map(m => monthNames[m]), datasets: [{ label: '🟢 ' + prodLabelFiltrada, data: prodValsT2, backgroundColor: getProdColorRank(prodValsT2), borderRadius: 6 }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: 'Producción – ' + trimNames[trimIdx2], font: { size: 15 } }, legend: { position: 'bottom' } }, scales: { y: { beginAtZero: true } } }
+                });
+
+                // Top 5 Incidencia T1 y T2
+                const top5T1 = getTop5Delitos(mesesT1);
+                const top5T2 = getTop5Delitos(mesesT2);
+                const pieIncColors = ['#9b1b20', '#c0392b', '#e74c3c', '#b03a2e', '#922b21'];
+
+                trimPieIncT1 = new Chart(document.getElementById('trimPieIncT1'), {
+                    type: 'pie',
+                    data: { labels: top5T1.map(t => t.label), datasets: [{ data: top5T1.map(t => t.total), backgroundColor: pieIncColors, borderWidth: 2, borderColor: '#fff' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: '🔴 Top 5 Incidencia – ' + trimNames[trimIdx1], font: { size: 14 } }, legend: { position: 'bottom', labels: { font: { size: 9 } } } } }
+                });
+                trimPieIncT2 = new Chart(document.getElementById('trimPieIncT2'), {
+                    type: 'pie',
+                    data: { labels: top5T2.map(t => t.label), datasets: [{ data: top5T2.map(t => t.total), backgroundColor: pieIncColors, borderWidth: 2, borderColor: '#fff' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: '🔴 Top 5 Incidencia – ' + trimNames[trimIdx2], font: { size: 14 } }, legend: { position: 'bottom', labels: { font: { size: 9 } } } } }
+                });
+
+                // Producción clave para circulares
+                const prodCatsLabels = ['Detenidos Flagrancia', 'Requisitoriados', 'Menores Retenidos', 'Vehículos Incautados', 'Operativos'];
+                const prodCatsIndices = [[2], [3], [7], [21], [0]];
+                const calcProdCat = (meses) => prodCatsIndices.map(idxArr => meses.reduce((s, m) => s + idxArr.reduce((ss, i) => ss + produccionData[i][m], 0), 0));
+                const prodCatT1 = calcProdCat(mesesT1);
+                const prodCatT2 = calcProdCat(mesesT2);
+                const prodPieColors = ['#1a5632', '#2d7a4f', '#4caf50', '#388e3c', '#1b5e20'];
+
+                trimPieProdT1 = new Chart(document.getElementById('trimPieProdT1'), {
+                    type: 'pie',
+                    data: { labels: prodCatsLabels, datasets: [{ data: prodCatT1, backgroundColor: prodPieColors, borderWidth: 2, borderColor: '#fff' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: '🟢 Producción – ' + trimNames[trimIdx1], font: { size: 14 } }, legend: { position: 'bottom', labels: { font: { size: 9 } } } } }
+                });
+                trimPieProdT2 = new Chart(document.getElementById('trimPieProdT2'), {
+                    type: 'pie',
+                    data: { labels: prodCatsLabels, datasets: [{ data: prodCatT2, backgroundColor: prodPieColors, borderWidth: 2, borderColor: '#fff' }] },
+                    options: { responsive: true, plugins: { title: { display: true, text: '🟢 Producción – ' + trimNames[trimIdx2], font: { size: 14 } }, legend: { position: 'bottom', labels: { font: { size: 9 } } } } }
+                });
+
+                renderTrimCompIncTable(mesesT1, mesesT2, trimIdx1, trimIdx2);
+                renderTrimCompProdTable(mesesT1, mesesT2, trimIdx1, trimIdx2);
+            }
+
+            function renderTrimCompIncTable(mT1, mT2, tIdx1, tIdx2) {
+                const catTotals = catInc.map((cat) => {
+                    const t1 = cat.indices.reduce((s, idx) => s + mT1.reduce((ss, m) => ss + incidenciaData[idx][m], 0), 0);
+                    const t2 = cat.indices.reduce((s, idx) => s + mT2.reduce((ss, m) => ss + incidenciaData[idx][m], 0), 0);
+                    return { nombre: cat.nombre, t1, t2, total: t1 + t2 };
+                });
+                catTotals.sort((a, b) => b.total - a.total);
+                const top10 = catTotals.slice(0, 10);
+                let h = `<table class="table table-bordered table-pnp incidencia-table">
+                    <thead><tr><th>Delito General</th><th>${trimNames[tIdx1]}</th><th>${trimNames[tIdx2]}</th><th>Total</th><th>Variación</th></tr></thead><tbody>`;
+                top10.forEach(c => {
+                    const dif = c.t2 - c.t1;
+                    h += `<tr><td><strong>${c.nombre}</strong></td><td>${c.t1}</td><td>${c.t2}</td><td><strong>${c.total}</strong></td><td style="color:${dif>=0?'#9b1b20':'#1a5632'};">${dif>=0?'+':''}${dif}</td></tr>`;
+                });
+                h += '</tbody></table>';
+                document.getElementById('trimCompIncTable').innerHTML = h;
+            }
+
+            function renderTrimCompProdTable(mT1, mT2, tIdx1, tIdx2) {
+                const items = prodResumen.map(p => {
+                    const t1 = p.idx.reduce((s, i) => s + mT1.reduce((ss, m) => ss + produccionData[i][m], 0), 0);
+                    const t2 = p.idx.reduce((s, i) => s + mT2.reduce((ss, m) => ss + produccionData[i][m], 0), 0);
+                    return { nombre: p.nombre, t1, t2, total: t1 + t2 };
+                });
+                items.sort((a, b) => b.total - a.total);
+                let h = `<table class="table table-bordered table-pnp produccion-table">
+                    <thead><tr><th>Producción Clave</th><th>${trimNames[tIdx1]}</th><th>${trimNames[tIdx2]}</th><th>Total</th><th>Variación</th></tr></thead><tbody>`;
+                items.forEach(it => {
+                    const dif = it.t2 - it.t1;
+                    h += `<tr><td><strong>${it.nombre}</strong></td><td>${it.t1}</td><td>${it.t2}</td><td><strong>${it.total}</strong></td><td style="color:${dif>=0?'#1a5632':'#9b1b20'};">${dif>=0?'+':''}${dif}</td></tr>`;
+                });
+                h += '</tbody></table>';
+                document.getElementById('trimCompProdTable').innerHTML = h;
+            }
+
+            // --- EDICIÓN ---
+            function buildEditIncidenciaTable() {
+                let h = '<table class="table table-sm table-bordered"><thead><tr><th>Nombre modalidad</th>';
+                for (let m = 0; m < 12; m++) h += `<th>${monthNames[m]}</th>`;
+                h += '<th>Acción</th></tr></thead><tbody>';
+                incidenciaLabels.forEach((lbl, i) => {
+                    h += `<tr><td><input type="text" value="${lbl}" data-edit="incName" data-row="${i}" style="width:140px;"></td>`;
+                    incidenciaData[i].forEach((v, m) => h += `<td><input type="number" value="${v}" data-edit="incVal" data-row="${i}" data-month="${m}" style="width:58px;"></td>`);
+                    h += `<td><button class="btn btn-sm btn-outline-danger delete-inc-row" data-row="${i}"><i class="bi bi-trash"></i></button></td></tr>`;
+                });
+                h += '</tbody></table>';
+                document.getElementById('editIncidenciaTable').innerHTML = h;
+                document.querySelectorAll('.delete-inc-row').forEach(b => b.addEventListener('click', function() {
+                    const r = parseInt(this.dataset.row);
+                    incidenciaLabels.splice(r, 1);
+                    incidenciaData.splice(r, 1);
+                    buildEditIncidenciaTable();
+                    populateIncDelitos();
+                }));
+                document.getElementById('editIncidenciaTable').addEventListener('change', function(e) {
+                    if (e.target.dataset.edit === 'incName') incidenciaLabels[parseInt(e.target.dataset.row)] = e.target.value;
+                    else if (e.target.dataset.edit === 'incVal') incidenciaData[parseInt(e.target.dataset.row)][parseInt(e.target.dataset.month)] = parseInt(e.target.value) || 0;
+                });
+            }
+
+            function buildEditProduccionTable() {
+                let h = '<table class="table table-sm table-bordered"><thead><tr><th>Nombre tipo producción</th>';
+                for (let m = 0; m < 12; m++) h += `<th>${monthNames[m]}</th>`;
+                h += '<th>Acción</th></tr></thead><tbody>';
+                produccionLabels.forEach((lbl, i) => {
+                    h += `<tr><td><input type="text" value="${lbl}" data-edit="prodName" data-row="${i}" style="width:140px;"></td>`;
+                    produccionData[i].forEach((v, m) => h += `<td><input type="number" value="${v}" data-edit="prodVal" data-row="${i}" data-month="${m}" style="width:58px;"></td>`);
+                    h += `<td><button class="btn btn-sm btn-outline-danger delete-prod-row" data-row="${i}"><i class="bi bi-trash"></i></button></td></tr>`;
+                });
+                h += '</tbody></table>';
+                document.getElementById('editProduccionTable').innerHTML = h;
+                document.querySelectorAll('.delete-prod-row').forEach(b => b.addEventListener('click', function() {
+                    const r = parseInt(this.dataset.row);
+                    produccionLabels.splice(r, 1);
+                    produccionData.splice(r, 1);
+                    buildEditProduccionTable();
+                    populateProdTipos();
+                }));
+                document.getElementById('editProduccionTable').addEventListener('change', function(e) {
+                    if (e.target.dataset.edit === 'prodName') produccionLabels[parseInt(e.target.dataset.row)] = e.target.value;
+                    else if (e.target.dataset.edit === 'prodVal') produccionData[parseInt(e.target.dataset.row)][parseInt(e.target.dataset.month)] = parseInt(e.target.value) || 0;
+                });
+            }
+
+            function addIncidenciaRow() {
+                incidenciaLabels.push('NUEVA MODALIDAD');
+                incidenciaData.push(Array(12).fill(0));
+                buildEditIncidenciaTable();
+                populateIncDelitos();
+            }
+
+            function addProduccionRow() {
+                produccionLabels.push('NUEVO TIPO');
+                produccionData.push(Array(12).fill(0));
+                buildEditProduccionTable();
+                populateProdTipos();
+            }
+
+            function populateIncDelitos() {
+                const s = document.getElementById('incDelitoSelect');
+                if (!s) return;
+                s.innerHTML = '<option value="todos">TODOS LOS DELITOS</option>';
+                incidenciaLabels.forEach((l, i) => s.innerHTML += `<option value="${i}">${l}</option>`);
+            }
+
+            function populateProdTipos() {
+                const s = document.getElementById('prodTipoSelect');
+                if (!s) return;
+                s.innerHTML = '<option value="todos">TODOS LOS TIPOS</option>';
+                produccionLabels.forEach((l, i) => s.innerHTML += `<option value="${i}">${l}</option>`);
+            }
+
+            function populateTrimDelitoGeneral() {
+                const s = document.getElementById('trimDelitoGeneral');
+                if (!s) return;
+                s.innerHTML = '<option value="todos">TODOS LOS DELITOS</option>';
+                catInc.forEach((c, i) => s.innerHTML += `<option value="${i}">${c.nombre}</option>`);
+            }
+
+            function populateTrimProdResumen() {
+                const s = document.getElementById('trimProdResumen');
+                if (!s) return;
+                s.innerHTML = '<option value="todos">TODOS</option>';
+                prodResumen.forEach((p, i) => s.innerHTML += `<option value="${i}">${p.nombre}</option>`);
+            }
+
+            function saveData() {
+                localStorage.setItem('pnp_incidenciaData', JSON.stringify(incidenciaData));
+                localStorage.setItem('pnp_incidenciaLabels', JSON.stringify(incidenciaLabels));
+                localStorage.setItem('pnp_produccionData', JSON.stringify(produccionData));
+                localStorage.setItem('pnp_produccionLabels', JSON.stringify(produccionLabels));
+                alert('✅ Datos guardados correctamente.');
+                refreshAllViews();
+            }
+
+            function loadData() {
+                const a = localStorage.getItem('pnp_incidenciaData');
+                if (a) incidenciaData = JSON.parse(a);
+                const b = localStorage.getItem('pnp_incidenciaLabels');
+                if (b) incidenciaLabels = JSON.parse(b);
+                const c = localStorage.getItem('pnp_produccionData');
+                if (c) produccionData = JSON.parse(c);
+                const d = localStorage.getItem('pnp_produccionLabels');
+                if (d) produccionLabels = JSON.parse(d);
+            }
+
+            function resetData() {
+                if (confirm('⚠️ ¿Restaurar datos originales?')) {
+                    localStorage.clear();
+                    location.reload();
+                }
+            }
+
+            function refreshAllViews() {
+                renderIncidencia();
+                renderProduccion();
+                renderTrimestral();
+                populateIncDelitos();
+                populateProdTipos();
+                populateTrimDelitoGeneral();
+                populateTrimProdResumen();
+            }
+
+            function applyColors() {
+                const g = document.getElementById('colorGreen').value,
+                    y = document.getElementById('colorYellow').value,
+                    r = document.getElementById('colorRed').value,
+                    bg = document.getElementById('colorBg').value;
+                document.documentElement.style.setProperty('--pnp-green', g);
+                document.documentElement.style.setProperty('--pnp-yellow', y);
+                document.documentElement.style.setProperty('--pnp-red', r);
+                document.documentElement.style.setProperty('--bg-body', bg);
+                document.documentElement.style.setProperty('--pnp-green-light', g + '22');
+                document.documentElement.style.setProperty('--pnp-yellow-light', y + '22');
+                document.documentElement.style.setProperty('--pnp-red-light', r + '22');
+                document.documentElement.style.setProperty('--nav-bg-from', '#0f3b21');
+                document.documentElement.style.setProperty('--nav-bg-to', g);
+                localStorage.setItem('pnp_colors', JSON.stringify({ g, y, r, bg }));
+            }
+
+            function loadColors() {
+                const cols = localStorage.getItem('pnp_colors');
+                if (cols) {
+                    const { g, y, r, bg } = JSON.parse(cols);
+                    document.getElementById('colorGreen').value = g;
+                    document.getElementById('colorYellow').value = y;
+                    document.getElementById('colorRed').value = r;
+                    document.getElementById('colorBg').value = bg;
+                    applyColors();
+                }
+            }
+            window.addEventListener('DOMContentLoaded', () => {
+                loadData();
+                loadColors();
+                buildMonthSelect('incMonth1', '0');
+                buildMonthSelect('incMonth2', '1');
+                buildMonthSelect('incMonth3', '2');
+                buildMonthSelect('prodMonth1', '0');
+                buildMonthSelect('prodMonth2', '1');
+                buildMonthSelect('prodMonth3', '2');
+                populateIncDelitos();
+                populateProdTipos();
+                populateTrimDelitoGeneral();
+                populateTrimProdResumen();
+                buildEditIncidenciaTable();
+                buildEditProduccionTable();
+                renderIncidencia();
+                renderProduccion();
+                renderTrimestral();
+                document.querySelectorAll('.inc-month-sel').forEach(s => s.addEventListener('change', renderIncidencia));
+                document.querySelectorAll('.prod-month-sel').forEach(s => s.addEventListener('change', renderProduccion));
+                document.getElementById('trimSelect1').addEventListener('change', renderTrimestral);
+                document.getElementById('trimSelect2').addEventListener('change', renderTrimestral);
+                document.getElementById('trimDelitoGeneral').addEventListener('change', renderTrimestral);
+                document.getElementById('trimProdResumen').addEventListener('change', renderTrimestral);
+                document.getElementById('saveDataBtn').addEventListener('click', saveData);
+                document.getElementById('resetDataBtn').addEventListener('click', resetData);
+                document.getElementById('addIncidenciaRowBtn').addEventListener('click', addIncidenciaRow);
+                document.getElementById('addProduccionRowBtn').addEventListener('click', addProduccionRow);
+                document.getElementById('applyColorsBtn').addEventListener('click', applyColors);
+                document.querySelectorAll('[data-bs-toggle="tab"]').forEach(t => t.addEventListener('shown.bs.tab', function(e) {
+                    const target = e.target.getAttribute('data-bs-target');
+                    if (target === '#incidencia') renderIncidencia();
+                    else if (target === '#produccion') renderProduccion();
+                    else if (target === '#trimestral') renderTrimestral();
+                }));
+                document.getElementById('editModal').addEventListener('hidden.bs.modal', refreshAllViews);
+            });
+        })();
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js">
+    </script>
+</body>
+</html>
